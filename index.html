@@ -41,6 +41,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
     background: var(--bg);
@@ -257,7 +258,7 @@
   </section>
 
   <footer class="site-footer">
-    <span>v1.7</span>
+    <span>v1.8</span>
   </footer>
 </div>
 
@@ -278,8 +279,6 @@
   var lastTeams = [];
   var animTimer = 0, copyTimer = 0, saveTimer = 0;
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-
-  var SAMPLE = 'Alex\nJordan\nSam\nTaylor\nRiley\nMorgan\nCasey\nJamie\nQuinn\nAvery';
 
   function motionOK() { return !(reduceMotion && reduceMotion.matches); }
   function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -589,11 +588,13 @@
     }
   });
 
-  var storedNames = load('teamgen.names');
-  namesEl.value = storedNames && storedNames.trim() ? storedNames : SAMPLE;
+  // First visit starts empty; later visits bring back the last list and teams.
+  namesEl.value = load('teamgen.names') || '';
   updateCount();
-  teamsEl.value = Math.min(Math.max(1, parseInt(load('teamgen.teams'), 10) || 2), Math.max(1, parseNames().length));
-  generate();
+  var savedCount = Math.max(1, parseInt(load('teamgen.teams'), 10) || 2);
+  var nameCount = parseNames().length;
+  teamsEl.value = nameCount ? Math.min(savedCount, nameCount) : savedCount;
+  if (nameCount) generate();
 })();
 </script>
 <!-- /page -->
